@@ -3,15 +3,15 @@ const Review = require('../../models/Review.model');
 
 const movieResolvers = {
   Query: {
-    getMovies: (_, { userId }) =>
-      Movie.find({ user: userId }).populate('user'),
+    getMovies: async (_, { userId }) =>
+      Movie.find({ user: userId }).populate('user').exec(),
 
-    getMovie: (_, { id }) =>
-      Movie.findById(id).populate('user'),
+    getMovie: async (_, { id }) =>
+      Movie.findById(id).populate('user').exec(),
   },
 
   Movie: {
-    reviews: (parent) => Review.find({ movie: parent.id }).populate('user'),
+    reviews: (parent) => Review.find({ movie: parent.id }).populate('user').exec(),
   },
 
   Mutation: {
@@ -29,7 +29,7 @@ const movieResolvers = {
 
     updateRating: (_, { id, rating }, { user }) => {
       if (!user) throw new Error('Not authenticated.');
-      return Movie.findByIdAndUpdate(id, { rating }, { new: true }).populate('user');
+      return Movie.findByIdAndUpdate(id, { rating }, { new: true }).populate('user').exec();
     },
   },
 };

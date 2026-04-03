@@ -1,10 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { useMutation } from '@apollo/client';
 import { ADD_MOVIE } from '../graphql/mutations';
 import { GET_MOVIES } from '../graphql/queries';
 import { useAuth } from '../context/AuthContext';
-
-const TMDB_API_KEY = process.env.REACT_APP_TMDB_API_KEY;
+import MoviesSearchService from '../services/MoviesSearchService';
 
 export default function SearchBar() {
   const { user } = useAuth();
@@ -12,6 +11,7 @@ export default function SearchBar() {
   const [results, setResults] = useState([]);
   const [open, setOpen] = useState(false);
   const debounceRef = useRef(null);
+  const searchService = useMemo(() => new MoviesSearchService(), []);
 
   const [addMovie] = useMutation(ADD_MOVIE, {
     refetchQueries: [{ query: GET_MOVIES, variables: { userId: user?.id } }],
@@ -29,29 +29,22 @@ export default function SearchBar() {
     }
 
     debounceRef.current = setTimeout(async () => {
-      try {
-        const res = await fetch(
-          `https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(val)}`
-        );
-        const data = await res.json();
-        setResults(data.results?.slice(0, 8) || []);
-        setOpen(true);
-      } catch {
-        setResults([]);
-      }
-    }, 400);
+      const data = await searchService.searchMovies({ title: val });
+      setResults(Array.isArray(data) ? data.slice(0, 8) : []);
+      setOpen(true);
+    }, 800);
   }
 
   function handleAdd(film) {
     addMovie({
       variables: {
-        movieId: String(film.id),
+        movieId: film.id,
         title: film.title,
-        releaseYear: film.release_date ? parseInt(film.release_date.split('-')[0]) : null,
-        overview: film.overview,
-        verticalPoster: film.poster_path
-          ? `https://image.tmdb.org/t/p/w500${film.poster_path}`
-          : null,
+        releaseYear: film.releaseYear ?? null,
+        overview: film.overview ?? null,
+        verticalPoster: film.imageSet?.verticalPoster?.w360 ?? null,
+        cast: film.cast ?? [],
+        directors: film.directors ?? [],
       },
     });
     setOpen(false);
@@ -75,18 +68,16 @@ export default function SearchBar() {
         <div className="search-results">
           {results.map((film) => (
             <div key={film.id} className="search-result-item">
-              {film.poster_path && (
+              {film.imageSet?.verticalPoster?.w360 && (
                 <img
-                  src={`https://image.tmdb.org/t/p/w92${film.poster_path}`}
+                  src={film.imageSet.verticalPoster.w360}
                   alt={film.title}
                 />
               )}
               <div className="search-result-info">
                 <span className="search-result-title">{film.title}</span>
-                {film.release_date && (
-                  <span className="search-result-year">
-                    {film.release_date.split('-')[0]}
-                  </span>
+                {film.releaseYear && (
+                  <span className="search-result-year">{film.releaseYear}</span>
                 )}
               </div>
               <button className="btn-add" onClick={() => handleAdd(film)}>
