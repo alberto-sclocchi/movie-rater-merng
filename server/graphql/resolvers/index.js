@@ -13,7 +13,6 @@ const resolvers = {
     ...movieResolvers.Mutation,
     ...reviewResolvers.Mutation,
   },
-  Movie: movieResolvers.Movie,
   Review: reviewResolvers.Review,
 };
 

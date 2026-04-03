@@ -19,6 +19,7 @@ export default function NavBar() {
         {user ? (
           <>
             <Link to="/dashboard">My List</Link>
+            <Link to="/reelbot">ReelBot</Link>
             <span className="navbar-username">Hey, {user.username}</span>
             <button onClick={handleLogout} className="btn-logout">
               Logout

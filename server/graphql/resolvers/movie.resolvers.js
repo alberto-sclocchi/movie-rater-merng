@@ -4,14 +4,10 @@ const Review = require('../../models/Review.model');
 const movieResolvers = {
   Query: {
     getMovies: async (_, { userId }) =>
-      Movie.find({ user: userId }).populate('user').exec(),
+      Movie.find({ user: userId }).populate('user').sort({ rating: -1 }).exec(),
 
     getMovie: async (_, { id }) =>
-      Movie.findById(id).populate('user').exec(),
-  },
-
-  Movie: {
-    reviews: (parent) => Review.find({ movie: parent.id }).populate('user').exec(),
+      Movie.findById(id),
   },
 
   Mutation: {

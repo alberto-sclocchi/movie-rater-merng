@@ -1,6 +1,6 @@
 import { useQuery } from '@apollo/client';
 import { useNavigate } from 'react-router-dom';
-import { use, useEffect } from 'react';
+import {useEffect } from 'react';
 import { GET_MOVIES } from '../graphql/queries';
 import { useAuth } from '../context/AuthContext';
 import SearchBar from '../components/SearchBar';
