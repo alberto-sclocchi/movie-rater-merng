@@ -36,31 +36,8 @@ export const GET_MOVIE = gql`
       rating
       cast
       directors
-      reviews {
-        id
-        body
-        rating
-        createdAt
-        user {
-          id
-          username
-        }
-      }
     }
   }
 `;
 
-export const GET_REVIEWS = gql`
-  query GetReviews($movieId: ID!) {
-    getReviews(movieId: $movieId) {
-      id
-      body
-      rating
-      createdAt
-      user {
-        id
-        username
-      }
-    }
-  }
-`;
+

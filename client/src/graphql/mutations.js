@@ -57,6 +57,8 @@ export const ADD_MOVIE = gql`
       rating
       verticalPoster
       releaseYear
+      cast
+      directors
     }
   }
 `;
